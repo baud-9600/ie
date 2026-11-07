@@ -15,7 +15,9 @@ android {
         // The Kompakt runs Android 12 (API 31).
         minSdk = 30
         targetSdk = 31
-        versionCode = 1
+        // versionCode packs the release tag: major * 10_000_000 + minor * 10_000 + patch.
+        // v0.1.0 -> 10000.
+        versionCode = 10_000
         versionName = "0.1.0"
     }
 
