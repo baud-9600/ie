@@ -99,13 +99,17 @@ the URL host stays the same, the entities read from `/api/states`, and the media
 
 ## Getting it
 
-There is no published APK yet. Build it as above and sideload it:
+Download <https://github.com/baud-9600/ie/releases/latest/download/ie.apk> and sideload it.
+That address always points at the newest release, and every release publishes a `.sha256`
+beside the APK if you would rather check than trust.
+
+To build it yourself, use the debug build above and install it with:
 
 ```
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Releases, when there are any, will be at <https://github.com/baud-9600/ie/releases>.
+All releases are at <https://github.com/baud-9600/ie/releases>.
 
 ## Licence
 
