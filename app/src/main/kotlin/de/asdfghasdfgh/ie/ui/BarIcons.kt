@@ -35,12 +35,14 @@ object BarIcons {
         }
     }
 
+    /** Still's settings glyph: three lines, each with a knob. */
     val Settings: DrawScope.() -> Unit = {
-        val w = 2.dp.toPx()
-        listOf(0.3f to 0.6f, 0.5f to 0.35f, 0.7f to 0.65f).forEach { (y, knob) ->
-            drawLine(Color.Black, Offset(size.width * 0.12f, size.height * y), Offset(size.width * 0.88f, size.height * y), w, StrokeCap.Round)
-            drawCircle(Color.White, 3.5.dp.toPx(), Offset(size.width * knob, size.height * y))
-            drawCircle(Color.Black, 3.5.dp.toPx(), Offset(size.width * knob, size.height * y), style = Stroke(w))
+        val k = size.width / 24f
+        val w = 2f * k
+        listOf(6f to 15f, 12f to 7f, 18f to 13f).forEach { (y, knob) ->
+            drawLine(Color.Black, Offset(3f * k, y * k), Offset((knob - 2f) * k, y * k), w, StrokeCap.Round)
+            drawLine(Color.Black, Offset((knob + 2f) * k, y * k), Offset(21f * k, y * k), w, StrokeCap.Round)
+            drawCircle(Color.Black, 2f * k, Offset(knob * k, y * k), style = Stroke(w))
         }
     }
 }
@@ -49,6 +51,6 @@ object BarIcons {
 @Composable
 fun BarIcon(draw: DrawScope.() -> Unit, onClick: () -> Unit) {
     Box(Modifier.size(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(24.dp), onDraw = draw)
+        Canvas(Modifier.size(30.dp), onDraw = draw)
     }
 }

@@ -30,7 +30,7 @@
     <string name="disconnect_armed">Wirklich löschen?</string>
 
     <string name="select_devices_title">Geräte auswählen</string>
-    <string name="selection_help">Die ausgewählten Geräte erscheinen auf der Hauptseite. Bis du eine Auswahl speicherst, wird alles angezeigt, was Home Assistant anbietet.</string>
+    <string name="selection_help">Nur die markierten Geräte erscheinen auf der Hauptseite.</string>
     <string name="select_all">Alle</string>
     <string name="select_none">Keine</string>
     <string name="save">Speichern</string>
@@ -70,4 +70,16 @@
     <string name="media_empty">Hier gibt es nichts abzuspielen</string>
     <string name="menu_select_devices">Geräte auswählen</string>
     <string name="menu_refresh">Aktualisieren</string>
+    <string name="menu_title">Menü</string>
+    <string name="domain_switch">Schalter</string>
+    <string name="domain_light">Lichter</string>
+    <string name="domain_fan">Ventilatoren</string>
+    <string name="domain_helper">Helfer</string>
+    <string name="domain_automation">Automatisierungen</string>
+    <string name="domain_script">Skripte</string>
+    <string name="domain_scene">Szenen</string>
+    <string name="domain_siren">Sirenen</string>
+    <string name="domain_humidifier">Luftbefeuchter</string>
+    <string name="domain_remote">Fernbedienungen</string>
+    <string name="domain_water_heater">Warmwasser</string>
 </resources>

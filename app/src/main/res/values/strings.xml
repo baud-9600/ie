@@ -30,7 +30,7 @@
     <string name="disconnect_armed">Really remove?</string>
 
     <string name="select_devices_title">Select devices</string>
-    <string name="selection_help">The chosen devices appear on the main screen. Until you save a choice, everything Home Assistant offers is shown.</string>
+    <string name="selection_help">Only the devices you tick appear on the main screen.</string>
     <string name="select_all">All</string>
     <string name="select_none">None</string>
     <string name="save">Save</string>
@@ -70,4 +70,16 @@
     <string name="media_empty">Nothing to play here</string>
     <string name="menu_select_devices">Select devices</string>
     <string name="menu_refresh">Refresh</string>
+    <string name="menu_title">Menu</string>
+    <string name="domain_switch">Switches</string>
+    <string name="domain_light">Lights</string>
+    <string name="domain_fan">Fans</string>
+    <string name="domain_helper">Helpers</string>
+    <string name="domain_automation">Automations</string>
+    <string name="domain_script">Scripts</string>
+    <string name="domain_scene">Scenes</string>
+    <string name="domain_siren">Sirens</string>
+    <string name="domain_humidifier">Humidifiers</string>
+    <string name="domain_remote">Remotes</string>
+    <string name="domain_water_heater">Water heaters</string>
 </resources>

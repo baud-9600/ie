@@ -35,8 +35,9 @@ data class HomeUiState(
     val hasSelection: Boolean = false,
 ) {
     /** What the one screen shows: all supported devices, or only those chosen. */
+    /** Only the entities that were ticked in Select devices; an empty choice shows nothing. */
     val visibleDevices: List<Device>
-        get() = if (hasSelection) devices.filter { it.entityId in selectedIds } else devices
+        get() = devices.filter { it.entityId in selectedIds }
 }
 
 /** One screen's worth of state, and the handful of calls that change it. */

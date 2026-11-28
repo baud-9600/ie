@@ -30,8 +30,8 @@ import de.asdfghasdfgh.ie.R
 import de.asdfghasdfgh.ie.data.DeviceKind
 
 /**
- * Which of Home Assistant's switches, lights and players the one screen shows. Unticking an
- * entity here only hides it; its state and every other entity stay untouched in Home Assistant.
+ * Which of Home Assistant's switches, lights and players the one screen shows. Only ticked
+ * entities appear; ticking changes nothing in Home Assistant itself.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,11 +47,7 @@ fun SelectionScreen(
     // must not undo what has been ticked in the meantime.
     LaunchedEffect(state.devices, state.hasSelection, state.selectedIds) {
         if (chosen == null && state.devices.isNotEmpty()) {
-            chosen = if (state.hasSelection) {
-                state.selectedIds
-            } else {
-                state.devices.map { it.entityId }.toSet()
-            }
+            chosen = state.selectedIds
         }
     }
     LaunchedEffect(Unit) {

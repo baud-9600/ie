@@ -42,6 +42,24 @@ fun BarText(label: String, onClick: () -> Unit) {
     }
 }
 
+/** The heading for a group of entities, named as people know the domain. */
+@Composable
+fun domainLabel(domain: String): String = when (domain) {
+    "switch" -> stringResource(R.string.domain_switch)
+    "light" -> stringResource(R.string.domain_light)
+    "fan" -> stringResource(R.string.domain_fan)
+    "input_boolean" -> stringResource(R.string.domain_helper)
+    "automation" -> stringResource(R.string.domain_automation)
+    "script" -> stringResource(R.string.domain_script)
+    "scene" -> stringResource(R.string.domain_scene)
+    "siren" -> stringResource(R.string.domain_siren)
+    "humidifier" -> stringResource(R.string.domain_humidifier)
+    "remote" -> stringResource(R.string.domain_remote)
+    "water_heater" -> stringResource(R.string.domain_water_heater)
+    "media_player" -> stringResource(R.string.media_heading)
+    else -> domain.replaceFirstChar { it.uppercase() }
+}
+
 /** A small heading over a group of rows. */
 @Composable
 fun Heading(text: String, modifier: Modifier = Modifier) {
@@ -49,7 +67,7 @@ fun Heading(text: String, modifier: Modifier = Modifier) {
         text = text,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
-        modifier = modifier.padding(top = 18.dp, bottom = 6.dp),
+        modifier = modifier.padding(start = 16.dp, top = 18.dp, bottom = 6.dp),
     )
 }
 

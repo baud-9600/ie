@@ -273,6 +273,12 @@ class HomeAssistant(
  * The states Home Assistant publishes, keeping the four kinds of thing this app can use and
  * leaving the rest (sensors, scripts, automations, the phone it runs on) out of the list.
  */
+/** Domains whose entities take turn_on and turn_off. */
+private val TOGGLE_DOMAINS = setOf(
+    "switch", "light", "fan", "input_boolean", "automation", "script", "scene",
+    "siren", "humidifier", "remote", "water_heater", "media_player",
+)
+
 fun parseDevices(json: String): List<Device> {
     val array = JSONArray(json)
     val devices = ArrayList<Device>(array.length())
@@ -282,16 +288,18 @@ fun parseDevices(json: String): List<Device> {
         if (id.isBlank() || '.' !in id) continue
 
         val domain = id.substringBefore('.')
-        val kind = when (domain) {
-            "light" -> DeviceKind.LIGHT
-            "switch", "input_boolean", "fan" -> DeviceKind.SWITCH
-            "media_player" -> DeviceKind.MEDIA
+        val state = entity.optString("state", "unknown")
+        // Anything Home Assistant switches on and off; sensors and trackers say on/off too,
+        // but take no turn_on, so they stay out by domain.
+        val kind = when {
+            domain == "media_player" -> DeviceKind.MEDIA
+            domain in TOGGLE_DOMAINS && (state == "on" || state == "off") ->
+                if (domain == "light") DeviceKind.LIGHT else DeviceKind.SWITCH
             else -> continue
         }
 
         val attributes = entity.optJSONObject("attributes")
         val name = attributes?.optString("friendly_name")?.takeIf { it.isNotBlank() } ?: id
-        val state = entity.optString("state", "unknown")
         val volume = if (kind == DeviceKind.MEDIA) {
             attributes?.optDouble("volume_level", Double.NaN)?.takeUnless { it.isNaN() }?.toFloat()
         } else {

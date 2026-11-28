@@ -60,6 +60,7 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
     var editingConnection by rememberSaveable { mutableStateOf(connection == null) }
     var selecting by rememberSaveable { mutableStateOf(false) }
     var media by rememberSaveable { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(false) }
 
     // Home Assistant is asked again while the screen is on; only a change in the answers
     // reaches the panel.
@@ -76,8 +77,9 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
         }
     }
 
-    BackHandler(enabled = settings || selecting || editingConnection || media) {
+    BackHandler(enabled = settings || selecting || editingConnection || media || menu) {
         when {
+            menu -> menu = false
             media -> media = false
             selecting -> selecting = false
             editingConnection -> editingConnection = false
@@ -87,6 +89,12 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
 
     val mediaState by viewModel.media.collectAsStateWithLifecycle()
     when {
+        menu -> MenuScreen(
+            onBack = { menu = false },
+            onMedia = { menu = false; viewModel.openMedia(); media = true },
+            onSelectDevices = { menu = false; selecting = true },
+            onRefresh = { menu = false; viewModel.refresh() },
+        )
         media -> MediaScreen(
             state = mediaState,
             onBack = { media = false },
@@ -135,6 +143,7 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
             onToggle = viewModel::toggle,
             onMedia = viewModel::media,
             onOpenMedia = { viewModel.openMedia(); media = true },
+            onMenu = { menu = true },
         )
     }
 }
@@ -152,37 +161,21 @@ private fun HomeScreen(
     onToggle: (Device) -> Unit,
     onMedia: (Device, MediaCommand) -> Unit,
     onOpenMedia: () -> Unit,
+    onMenu: () -> Unit,
 ) {
     val visible = state.visibleDevices
     val switches = visible.filter { it.kind != DeviceKind.MEDIA }
     val media = visible.filter { it.kind == DeviceKind.MEDIA }
 
     Screen(stringResource(R.string.app_name), actions = {
-                    var menu by remember { mutableStateOf(false) }
-                    Box {
-                        BarIcon(BarIcons.More) { menu = true }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(
-                                text = { TextMMD(text = stringResource(R.string.media_title)) },
-                                onClick = { menu = false; onOpenMedia() },
-                            )
-                            DropdownMenuItem(
-                                text = { TextMMD(text = stringResource(R.string.menu_select_devices)) },
-                                onClick = { menu = false; onSelectDevices() },
-                            )
-                            DropdownMenuItem(
-                                text = { TextMMD(text = stringResource(R.string.menu_refresh)) },
-                                onClick = { menu = false; onRefresh() },
-                            )
-                        }
-                    }
-                    // The plus connects a device, as the app's own first step.
-                    BarIcon(BarIcons.Plus) { onSettings() }
+        BarIcon(BarIcons.More) { onMenu() }
+        // The plus connects a device, as the app's own first step.
+        BarIcon(BarIcons.Plus) { onSettings() }
         BarIcon(BarIcons.Settings) { onSettings() }
     }) {
         LazyColumnMMD(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp),
+            contentPadding = PaddingValues(bottom = 12.dp),
             isScrollbarVisible = false,
         ) {
             if (state.connection == null) {
@@ -215,9 +208,10 @@ private fun HomeScreen(
                 }
             }
 
-            if (switches.isNotEmpty()) {
-                item(key = "devices-heading") { Heading(stringResource(R.string.devices_heading)) }
-                items(switches, key = { it.entityId }) { device ->
+            val groups = switches.groupBy { it.domain }.toSortedMap()
+            groups.forEach { (domain, group) ->
+                item(key = "head-$domain") { Heading(domainLabel(domain)) }
+                items(group, key = { it.entityId }) { device ->
                     SwitchRow(device, onToggle)
                 }
             }
@@ -291,18 +285,20 @@ private fun SwitchRow(device: Device, onToggle: (Device) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .height(72.dp)
             .clickable(enabled = device.available) { onToggle(device) }
-            .padding(vertical = 12.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             TextMMD(
                 text = device.name,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 2,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            TextMMD(text = deviceStateText(device), style = MaterialTheme.typography.labelSmall)
+            TextMMD(text = deviceStateText(device), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
         }
         Spacer(Modifier.width(12.dp))
         SwitchMMD(
@@ -311,20 +307,21 @@ private fun SwitchRow(device: Device, onToggle: (Device) -> Unit) {
             enabled = device.available,
         )
     }
-    HorizontalDividerMMD()
+    DottedDivider()
 }
 
 /** A media player: what it is doing, then the five presses this app offers. */
 @Composable
 private fun MediaRow(device: Device, onMedia: (Device, MediaCommand) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         TextMMD(
             text = device.name,
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 2,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        TextMMD(text = mediaDetail(device), style = MaterialTheme.typography.labelSmall)
+        TextMMD(text = mediaDetail(device), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
 
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(HOUSE_GAP)) {
