@@ -235,7 +235,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val items = HomeAssistant(connection.baseUrl, connection.token, connection.serverAddress)
                     .browseMedia(item?.id)
-                android.util.Log.i("IeMedia", items.joinToString { "${it.title}[play=${it.canPlay},exp=${it.canExpand},type=${it.type}]" })
                 _media.update { it.copy(items = items, loading = false) }
             } catch (e: Exception) {
                 _media.update { it.copy(loading = false, failure = failureOf(e)) }

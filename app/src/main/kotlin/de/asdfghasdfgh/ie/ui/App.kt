@@ -195,7 +195,11 @@ private fun HomeScreen(
             if (state.connection == null) {
                 item {
                     Heading(stringResource(R.string.not_connected_title))
-                    TextMMD(text = stringResource(R.string.not_connected_body), style = MaterialTheme.typography.bodyMedium)
+                    TextMMD(
+                        text = stringResource(R.string.not_connected_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
                     HouseButton(
                         label = stringResource(R.string.connect),
                         onClick = onSettings,
@@ -211,7 +215,7 @@ private fun HomeScreen(
                     TextMMD(
                         text = stringResource(R.string.loading),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(vertical = 24.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
                     )
                 }
             }
@@ -222,8 +226,35 @@ private fun HomeScreen(
                 }
             }
 
-            val groups = switches.groupBy { it.domain }.toSortedMap()
-            groups.forEach { (domain, devices) ->
+            val groups = switches.groupBy { it.domain }
+            // What a home screen is looked at for, most used first.
+            val order = listOf(
+                "light", "switch", "media_player", "fan", "input_boolean", "scene",
+                "script", "automation", "siren", "humidifier", "remote", "water_heater",
+            )
+            order.forEach { domain ->
+                if (domain == "media_player") {
+                    if (media.isNotEmpty()) {
+                        item(key = "cat-media") {
+                            ListRow(
+                                title = stringResource(R.string.media_heading),
+                                detail = stringResource(R.string.group_media_count, media.count { it.state == "playing" }, media.size),
+                                onClick = { onOpenGroup("media_player") },
+                            )
+                        }
+                    }
+                } else groups[domain]?.let { devices ->
+                    item(key = "cat-$domain") {
+                        ListRow(
+                            title = domainLabel(domain),
+                            detail = stringResource(R.string.group_on_count, devices.count { it.isOn }, devices.size),
+                            onClick = { onOpenGroup(domain) },
+                        )
+                    }
+                }
+            }
+            (groups.keys - order).sorted().forEach { domain ->
+                val devices = groups.getValue(domain)
                 item(key = "cat-$domain") {
                     ListRow(
                         title = domainLabel(domain),
@@ -233,15 +264,7 @@ private fun HomeScreen(
                 }
             }
 
-            if (media.isNotEmpty()) {
-                item(key = "cat-media") {
-                    ListRow(
-                        title = stringResource(R.string.media_heading),
-                        detail = stringResource(R.string.group_media_count, media.count { it.state == "playing" }, media.size),
-                        onClick = { onOpenGroup("media_player") },
-                    )
-                }
-            }
+
 
             if (!state.loading && state.failure == null && state.devices.isEmpty()) {
                 item(key = "empty") {
@@ -276,7 +299,7 @@ private fun HomeScreen(
                     TextMMD(
                         text = stringResource(R.string.last_updated, time),
                         style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(top = 14.dp, bottom = 14.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                     )
                 }
             }
