@@ -14,9 +14,9 @@ house and the plain word for home. The launcher name is **Home** in English and
 
 | | |
 |:--:|:--:|
-| ![Home](docs/screenshots/home.png) | ![Lights](docs/screenshots/lights.png) |
+| <img src="docs/screenshots/home.png" width="240" alt="Home, with sample data"> | <img src="docs/screenshots/lights.png" width="240" alt="Lights, with sample data"> |
 | *Home: every kind of device in the sample data, and how many of each are on* | *One sample category: each light, what it is doing, and the switch* |
-| ![Media](docs/screenshots/media.png) | ![About](docs/screenshots/about.png) |
+| <img src="docs/screenshots/media.png" width="240" alt="Media, with sample data"> | <img src="docs/screenshots/about.png" width="240" alt="About, with sample data"> |
 | *Media: the sample players, their volume and the five controls* | *About: the licence, the libraries and the privacy* |
 
 Taken on a real Mudita Kompakt, with sample data.
