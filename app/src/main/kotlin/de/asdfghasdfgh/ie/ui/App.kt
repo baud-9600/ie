@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,9 +47,6 @@ import de.asdfghasdfgh.ie.data.Failure
 import de.asdfghasdfgh.ie.data.MediaCommand
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
@@ -105,6 +101,7 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
             onMedia = { menu = false; viewModel.openMedia(); media = true },
             onSelectDevices = { menu = false; selecting = true },
             onRefresh = { menu = false; viewModel.refresh() },
+            updatedAt = state.updatedAt,
         )
         media -> MediaScreen(
             state = mediaState,
@@ -236,7 +233,7 @@ private fun HomeScreen(
                 if (domain == "media_player") {
                     if (media.isNotEmpty()) {
                         item(key = "cat-media") {
-                            ListRow(
+                            CategoryRow(
                                 title = stringResource(R.string.media_heading),
                                 detail = stringResource(R.string.group_media_count, media.count { it.state == "playing" }, media.size),
                                 onClick = { onOpenGroup("media_player") },
@@ -245,7 +242,7 @@ private fun HomeScreen(
                     }
                 } else groups[domain]?.let { devices ->
                     item(key = "cat-$domain") {
-                        ListRow(
+                        CategoryRow(
                             title = domainLabel(domain),
                             detail = stringResource(R.string.group_on_count, devices.count { it.isOn }, devices.size),
                             onClick = { onOpenGroup(domain) },
@@ -256,15 +253,13 @@ private fun HomeScreen(
             (groups.keys - order).sorted().forEach { domain ->
                 val devices = groups.getValue(domain)
                 item(key = "cat-$domain") {
-                    ListRow(
+                    CategoryRow(
                         title = domainLabel(domain),
                         detail = stringResource(R.string.group_on_count, devices.count { it.isOn }, devices.size),
                         onClick = { onOpenGroup(domain) },
                     )
                 }
             }
-
-
 
             if (!state.loading && state.failure == null && state.devices.isEmpty()) {
                 item(key = "empty") {
@@ -291,22 +286,42 @@ private fun HomeScreen(
                 }
             }
 
-            state.updatedAt?.let { updatedAt ->
-                item(key = "updated") {
-                    val time = remember(updatedAt) {
-                        SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(updatedAt))
-                    }
-                    TextMMD(
-                        text = stringResource(R.string.last_updated, time),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    )
-                }
-            }
-
             item(key = "foot") { Spacer(Modifier.height(12.dp)) }
         }
     }
+}
+
+/**
+ * One category on the home screen: its name and how much of it is on, on one line, so that
+ * every category fits the screen without a scroll.
+ */
+@Composable
+private fun CategoryRow(title: String, detail: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextMMD(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.width(8.dp))
+        TextMMD(
+            text = detail,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    DottedDivider()
 }
 
 @Composable
