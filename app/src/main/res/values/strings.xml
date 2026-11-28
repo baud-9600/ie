@@ -65,4 +65,9 @@
     <string name="error_invalid_server_address">That is not a valid server address.</string>
     <string name="error_missing_token">Enter an access token.</string>
     <string name="error_unexpected">Something went wrong. Try again.</string>
+    <string name="media_title">Media</string>
+    <string name="media_choose_player">Choose a player</string>
+    <string name="media_empty">Nothing to play here</string>
+    <string name="menu_select_devices">Select devices</string>
+    <string name="menu_refresh">Refresh</string>
 </resources>

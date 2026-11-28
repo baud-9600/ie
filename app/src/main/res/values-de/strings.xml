@@ -65,4 +65,9 @@
     <string name="error_invalid_server_address">Das ist keine gültige Server-Adresse.</string>
     <string name="error_missing_token">Bitte einen Zugangstoken eintragen.</string>
     <string name="error_unexpected">Etwas ist schiefgegangen. Bitte erneut versuchen.</string>
+    <string name="media_title">Medien</string>
+    <string name="media_choose_player">Player wählen</string>
+    <string name="media_empty">Hier gibt es nichts abzuspielen</string>
+    <string name="menu_select_devices">Geräte auswählen</string>
+    <string name="menu_refresh">Aktualisieren</string>
 </resources>

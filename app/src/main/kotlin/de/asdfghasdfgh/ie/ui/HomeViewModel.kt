@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.asdfghasdfgh.ie.data.Connection
 import de.asdfghasdfgh.ie.data.Device
+import de.asdfghasdfgh.ie.data.DeviceKind
+import de.asdfghasdfgh.ie.data.MediaItem
 import de.asdfghasdfgh.ie.data.Failure
 import de.asdfghasdfgh.ie.data.HaException
 import de.asdfghasdfgh.ie.data.HomeAssistant
@@ -176,6 +178,62 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // --- Media, from Home Assistant's media browser ---
+
+    private val _media = MutableStateFlow(MediaUiState())
+    val media = _media.asStateFlow()
+
+    fun openMedia() {
+        _media.value = MediaUiState(players = _state.value.visibleDevices.filter { it.kind == DeviceKind.MEDIA })
+    }
+
+    fun choosePlayer(device: Device) {
+        _media.update { it.copy(playerId = device.entityId, playerName = device.name, trail = emptyList(), items = emptyList()) }
+        browseTo(null)
+    }
+
+    fun openItem(item: MediaItem) = browseTo(item)
+
+    fun mediaUp() {
+        val trail = _media.value.trail.dropLast(1)
+        _media.update { it.copy(trail = trail) }
+        browseTo(trail.lastOrNull())
+    }
+
+    fun resetPlayer() = _media.update { it.copy(playerId = null, playerName = null, trail = emptyList(), items = emptyList()) }
+
+    fun play(item: MediaItem) {
+        val current = _media.value
+        val player = current.playerId ?: return
+        val connection = _state.value.connection ?: return
+        viewModelScope.launch {
+            _media.update { it.copy(playing = item.title, failure = null) }
+            try {
+                HomeAssistant(connection.baseUrl, connection.token, connection.serverAddress)
+                    .playMedia(player, item)
+                delay(400)
+                fetch(showSpinner = false)
+            } catch (e: Exception) {
+                _media.update { it.copy(playing = null, failure = failureOf(e)) }
+            }
+        }
+    }
+
+    private fun browseTo(item: MediaItem?) {
+        val connection = _state.value.connection ?: return
+        if (item != null) _media.update { it.copy(trail = it.trail + item) }
+        _media.update { it.copy(loading = true, failure = null) }
+        viewModelScope.launch {
+            try {
+                val items = HomeAssistant(connection.baseUrl, connection.token, connection.serverAddress)
+                    .browseMedia(item?.id)
+                _media.update { it.copy(items = items, loading = false) }
+            } catch (e: Exception) {
+                _media.update { it.copy(loading = false, failure = failureOf(e)) }
+            }
+        }
+    }
+
     private fun replaceState(entityId: String, state: String) {
         _state.update { current ->
             current.copy(
@@ -193,3 +251,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         else -> Failure.Unexpected
     }
 }
+
+/** What the media screen shows: a player, then one level of Home Assistant's browser. */
+data class MediaUiState(
+    val players: List<Device> = emptyList(),
+    val playerId: String? = null,
+    val playerName: String? = null,
+    val items: List<MediaItem> = emptyList(),
+    val trail: List<MediaItem> = emptyList(),
+    val loading: Boolean = false,
+    val failure: Failure? = null,
+    val playing: String? = null,
+)

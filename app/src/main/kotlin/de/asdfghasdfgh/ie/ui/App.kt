@@ -3,6 +3,7 @@ package de.asdfghasdfgh.ie.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -56,6 +59,7 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
     var settings by rememberSaveable { mutableStateOf(false) }
     var editingConnection by rememberSaveable { mutableStateOf(connection == null) }
     var selecting by rememberSaveable { mutableStateOf(false) }
+    var media by rememberSaveable { mutableStateOf(false) }
 
     // Home Assistant is asked again while the screen is on; only a change in the answers
     // reaches the panel.
@@ -72,15 +76,26 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
         }
     }
 
-    BackHandler(enabled = settings || selecting || editingConnection) {
+    BackHandler(enabled = settings || selecting || editingConnection || media) {
         when {
+            media -> media = false
             selecting -> selecting = false
             editingConnection -> editingConnection = false
             else -> settings = false
         }
     }
 
+    val mediaState by viewModel.media.collectAsStateWithLifecycle()
     when {
+        media -> MediaScreen(
+            state = mediaState,
+            onBack = { media = false },
+            onResetPlayer = viewModel::resetPlayer,
+            onPlayer = viewModel::choosePlayer,
+            onItem = viewModel::openItem,
+            onPlay = viewModel::play,
+            onUp = viewModel::mediaUp,
+        )
         selecting -> SelectionScreen(
             state = state,
             onBack = { selecting = false },
@@ -119,6 +134,7 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
             onRefresh = { viewModel.refresh() },
             onToggle = viewModel::toggle,
             onMedia = viewModel::media,
+            onOpenMedia = { viewModel.openMedia(); media = true },
         )
     }
 }
@@ -135,22 +151,37 @@ private fun HomeScreen(
     onRefresh: () -> Unit,
     onToggle: (Device) -> Unit,
     onMedia: (Device, MediaCommand) -> Unit,
+    onOpenMedia: () -> Unit,
 ) {
     val visible = state.visibleDevices
     val switches = visible.filter { it.kind != DeviceKind.MEDIA }
     val media = visible.filter { it.kind == DeviceKind.MEDIA }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            TopAppBarMMD(
-                title = { TextMMD(text = stringResource(R.string.app_name)) },
-                actions = { BarText(stringResource(R.string.settings_title), onSettings) },
-            )
-        },
-    ) { padding ->
+    Screen(stringResource(R.string.app_name), actions = {
+                    var menu by remember { mutableStateOf(false) }
+                    Box {
+                        BarIcon(BarIcons.More) { menu = true }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { TextMMD(text = stringResource(R.string.media_title)) },
+                                onClick = { menu = false; onOpenMedia() },
+                            )
+                            DropdownMenuItem(
+                                text = { TextMMD(text = stringResource(R.string.menu_select_devices)) },
+                                onClick = { menu = false; onSelectDevices() },
+                            )
+                            DropdownMenuItem(
+                                text = { TextMMD(text = stringResource(R.string.menu_refresh)) },
+                                onClick = { menu = false; onRefresh() },
+                            )
+                        }
+                    }
+                    // The plus connects a device, as the app's own first step.
+                    BarIcon(BarIcons.Plus) { onSettings() }
+        BarIcon(BarIcons.Settings) { onSettings() }
+    }) {
         LazyColumnMMD(
-            modifier = Modifier.padding(padding).fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 20.dp),
             isScrollbarVisible = false,
         ) {

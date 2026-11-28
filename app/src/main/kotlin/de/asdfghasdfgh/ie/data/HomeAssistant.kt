@@ -5,6 +5,9 @@ import kotlinx.coroutines.withContext
 import okhttp3.Dns
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
@@ -13,6 +16,7 @@ import java.io.IOException
 import java.net.InetAddress
 import java.net.URI
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
@@ -46,6 +50,15 @@ enum class MediaCommand(val service: String) {
     QUIETER("volume_down"),
     LOUDER("volume_up"),
 }
+
+/** One entry of Home Assistant's media browser: a folder, or something a player can play. */
+data class MediaItem(
+    val id: String,
+    val title: String,
+    val type: String,
+    val canPlay: Boolean,
+    val canExpand: Boolean,
+)
 
 /** Enough to say what went wrong without putting German words in the network layer. */
 sealed interface Failure {
@@ -135,6 +148,84 @@ class HomeAssistant(
     suspend fun callService(domain: String, service: String, entityId: String) {
         val body = JSONObject().put("entity_id", entityId).toString()
         request("api/services/$domain/$service", body)
+    }
+
+    /**
+     * One level of Home Assistant's media browser; null or "" is the top.
+     *
+     * The browser is a WebSocket command (`media_source/browse_media`), not a REST service:
+     * the REST path answers 400. One socket, one command, then closed.
+     */
+    suspend fun browseMedia(parent: String? = null): List<MediaItem> = withContext(Dispatchers.IO) {
+        val latch = CountDownLatch(1)
+        var result: List<MediaItem>? = null
+        var failed = false
+        val url = baseUrl.replaceFirst("https://", "wss://").replaceFirst("http://", "ws://") + "/api/websocket"
+        val socket = client.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                when (JSONObject(text).optString("type")) {
+                    "auth_required" -> webSocket.send(
+                        JSONObject().put("type", "auth").put("access_token", token).toString(),
+                    )
+                    "auth_ok" -> webSocket.send(
+                        JSONObject()
+                            .put("id", 1)
+                            .put("type", "media_source/browse_media")
+                            .put("media_content_id", parent ?: "")
+                            .toString(),
+                    )
+                    "auth_invalid" -> {
+                        failed = true
+                        webSocket.close(1000, null)
+                        latch.countDown()
+                    }
+                    "result" -> {
+                        try {
+                            val answer = JSONObject(text)
+                            if (answer.optBoolean("success")) {
+                                val children = answer.getJSONObject("result").optJSONArray("children")
+                                result = (0 until (children?.length() ?: 0)).mapNotNull { i ->
+                                    val o = children?.optJSONObject(i) ?: return@mapNotNull null
+                                    MediaItem(
+                                        id = o.optString("media_content_id"),
+                                        title = o.optString("title"),
+                                        type = o.optString("media_content_type"),
+                                        canPlay = o.optBoolean("can_play"),
+                                        canExpand = o.optBoolean("can_expand"),
+                                    )
+                                }
+                            } else {
+                                failed = true
+                            }
+                        } finally {
+                            webSocket.close(1000, null)
+                            latch.countDown()
+                        }
+                    }
+                }
+            }
+
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                failed = true
+                latch.countDown()
+            }
+        })
+        try {
+            latch.await(10, TimeUnit.SECONDS)
+        } finally {
+            socket.cancel()
+        }
+        if (failed || result == null) throw HaException(Failure.Unexpected)
+        result!!
+    }
+
+    suspend fun playMedia(entityId: String, item: MediaItem) {
+        val body = JSONObject()
+            .put("entity_id", entityId)
+            .put("media_content_id", item.id)
+            .put("media_content_type", item.type)
+            .toString()
+        request("api/services/media_player/play_media", body)
     }
 
     private suspend fun request(path: String, body: String? = null): String = withContext(Dispatchers.IO) {
