@@ -174,7 +174,7 @@ release publishes a `.sha256` beside the APK and a versioned
 
 ## Licence
 
-GPL-3.0-only. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 Copyright (C) 2026 Manuel Kuklinski
 

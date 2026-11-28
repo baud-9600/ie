@@ -89,7 +89,7 @@
     <string name="about_title">About</string>
     <string name="menu_about">About</string>
     <string name="about_app_heading">This app</string>
-    <string name="about_app_licence">Home is free software under the GNU General Public License, version 3 only (GPL-3.0-only). Copyright © 2026 Manuel Kuklinski. The source code is published; the app comes without any warranty.</string>
+    <string name="about_app_licence">Home is free software under the MIT licence. Copyright © 2026 Manuel Kuklinski. The source code is published; the app comes without any warranty.</string>
     <string name="about_libraries_heading">Libraries</string>
     <string name="about_privacy_heading">Privacy</string>
     <string name="about_privacy_body">The app talks only to the Home Assistant address that was entered. It sends the access token with every request and opens a WebSocket to that server for the media browser and the user name. Nothing goes anywhere else.\n\nThere is no analytics, no crash reporting and no tracking.\n\nOn the phone it stores the address, the optional server address, the access token encrypted with a key in the Android Keystore, the chosen entities, and the cached user name and avatar. Remove the connection in Settings, or clear the app data, to delete all of it.</string>

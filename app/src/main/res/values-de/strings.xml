@@ -89,7 +89,7 @@
     <string name="about_title">Über</string>
     <string name="menu_about">Über</string>
     <string name="about_app_heading">Diese App</string>
-    <string name="about_app_licence">Zuhause ist freie Software unter der GNU General Public License, Version 3 (GPL-3.0-only). Copyright © 2026 Manuel Kuklinski. Der Quellcode ist veröffentlicht; die App kommt ohne jede Gewährleistung.</string>
+    <string name="about_app_licence">Home ist freie Software unter der MIT-Lizenz. Copyright © 2026 Manuel Kuklinski. Der Quellcode ist veröffentlicht; die App kommt ohne jede Gewährleistung.</string>
     <string name="about_libraries_heading">Bibliotheken</string>
     <string name="about_privacy_heading">Datenschutz</string>
     <string name="about_privacy_body">Die App spricht nur mit der eingetragenen Home-Assistant-Adresse. Sie sendet den Zugangstoken mit jeder Anfrage und öffnet für den Medienbrowser und den Benutzernamen einen WebSocket zu diesem Server. An andere Stellen geht nichts.\n\nEs gibt keine Analyse, keine Absturzberichte und kein Tracking.\n\nAuf dem Telefon speichert sie die Adresse, die optionale Server-Adresse, den mit einem Schlüssel im Android-Keystore verschlüsselten Zugangstoken, die ausgewählten Geräte sowie den zwischengespeicherten Benutzernamen und das Avatar. Die Verbindung lässt sich in den Einstellungen löschen; alle Daten verschwinden auch beim Leeren der App-Daten.</string>
