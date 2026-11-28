@@ -50,13 +50,13 @@ fun AboutScreen(onBack: () -> Unit) {
                 )
             }
             item(key = "libraries-heading") {
-                Heading(stringResource(R.string.about_libraries_heading))
+                AboutHeading(stringResource(R.string.about_libraries_heading))
             }
             items(LIBRARIES, key = { it.name }) { library ->
                 ListRow(title = library.name, detail = library.licence, bold = false)
             }
             item(key = "privacy-heading") {
-                Heading(stringResource(R.string.about_privacy_heading))
+                AboutHeading(stringResource(R.string.about_privacy_heading))
             }
             item(key = "privacy-body") {
                 TextMMD(
@@ -67,4 +67,14 @@ fun AboutScreen(onBack: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun AboutHeading(text: String) {
+    TextMMD(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
 }
