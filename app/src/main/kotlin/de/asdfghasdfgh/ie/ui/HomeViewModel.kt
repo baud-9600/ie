@@ -189,7 +189,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun choosePlayer(device: Device) {
-        _media.update { it.copy(playerId = device.entityId, playerName = device.name, trail = emptyList(), items = emptyList()) }
+        _media.update { it.copy(player = device, playerId = device.entityId, playerName = device.name, trail = emptyList(), items = emptyList()) }
         browseTo(null)
     }
 
@@ -201,7 +201,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         browseTo(trail.lastOrNull())
     }
 
-    fun resetPlayer() = _media.update { it.copy(playerId = null, playerName = null, trail = emptyList(), items = emptyList()) }
+    fun resetPlayer() = _media.update { it.copy(player = null, playerId = null, playerName = null, trail = emptyList(), items = emptyList()) }
 
     fun play(item: MediaItem) {
         val current = _media.value
@@ -258,6 +258,7 @@ data class MediaUiState(
     val players: List<Device> = emptyList(),
     val playerId: String? = null,
     val playerName: String? = null,
+    val player: Device? = null,
     val items: List<MediaItem> = emptyList(),
     val trail: List<MediaItem> = emptyList(),
     val loading: Boolean = false,

@@ -13,6 +13,7 @@ import com.mudita.mmd.components.lazy.LazyColumnMMD
 import com.mudita.mmd.components.text.TextMMD
 import de.asdfghasdfgh.ie.R
 import de.asdfghasdfgh.ie.data.Device
+import de.asdfghasdfgh.ie.data.MediaCommand
 import de.asdfghasdfgh.ie.data.MediaItem
 
 /**
@@ -28,6 +29,7 @@ fun MediaScreen(
     onItem: (MediaItem) -> Unit,
     onPlay: (MediaItem) -> Unit,
     onUp: () -> Unit,
+    onCommand: (de.asdfghasdfgh.ie.data.MediaCommand) -> Unit,
 ) {
     Screen(
         title = stringResource(R.string.media_title),
@@ -50,6 +52,9 @@ fun MediaScreen(
                 }
             } else {
                 state.playerName?.let { name -> item { Heading(name) } }
+                state.player?.let { player ->
+                    item(key = "controls") { PlayerControls(player, onCommand) }
+                }
                 if (state.trail.isNotEmpty()) {
                     item { ListRow(stringResource(R.string.back), onClick = onUp) }
                 }
@@ -97,6 +102,29 @@ fun MediaScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The five presses the home row also offers: quieter, louder, play, pause, stop. */
+@Composable
+private fun PlayerControls(device: Device, onCommand: (MediaCommand) -> Unit) {
+    androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        TextMMD(text = mediaDetail(device), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        androidx.compose.foundation.layout.Row(
+            Modifier.padding(top = 8.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+        ) {
+            HouseButton(stringResource(R.string.quieter), { onCommand(MediaCommand.QUIETER) }, Modifier.weight(1f), compact = true)
+            HouseButton(stringResource(R.string.louder), { onCommand(MediaCommand.LOUDER) }, Modifier.weight(1f), compact = true)
+        }
+        androidx.compose.foundation.layout.Row(
+            Modifier.padding(top = 8.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+        ) {
+            HouseButton(stringResource(R.string.play), { onCommand(MediaCommand.PLAY) }, Modifier.weight(1f), compact = true)
+            HouseButton(stringResource(R.string.pause), { onCommand(MediaCommand.PAUSE) }, Modifier.weight(1f), compact = true)
+            HouseButton(stringResource(R.string.stop), { onCommand(MediaCommand.STOP) }, Modifier.weight(1f), compact = true)
         }
     }
 }

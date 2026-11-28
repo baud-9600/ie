@@ -103,6 +103,7 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
             onItem = viewModel::openItem,
             onPlay = viewModel::play,
             onUp = viewModel::mediaUp,
+            onCommand = { command -> mediaState.player?.let { viewModel.media(it, command) } },
         )
         selecting -> SelectionScreen(
             state = state,
