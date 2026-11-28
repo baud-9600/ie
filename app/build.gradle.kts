@@ -6,6 +6,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// `-Pdemo` builds the offline demo: invented entities, no Home Assistant, a second app id so
+// it installs beside the real app. `-Pdemo` is the only switch; nothing changes without it.
+val demo = providers.gradleProperty("demo").isPresent
+
 android {
     namespace = "de.asdfghasdfgh.ie"
     compileSdk = 36
@@ -19,6 +23,9 @@ android {
         // v0.1.0 -> 10000.
         versionCode = 10_000
         versionName = "0.1.0"
+
+        buildConfigField("boolean", "DEMO", demo.toString())
+        if (demo) applicationIdSuffix = ".demo"
     }
 
     // A keystore in signing/ signs every build type when it is present, so a later update can
@@ -78,6 +85,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     sourceSets {

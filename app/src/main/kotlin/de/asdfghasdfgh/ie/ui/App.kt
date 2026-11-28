@@ -53,6 +53,7 @@ import com.mudita.mmd.components.lazy.LazyColumnMMD
 import com.mudita.mmd.components.switcher.SwitchMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
+import de.asdfghasdfgh.ie.BuildConfig
 import de.asdfghasdfgh.ie.R
 import de.asdfghasdfgh.ie.data.Device
 import de.asdfghasdfgh.ie.data.DeviceKind
@@ -77,6 +78,8 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
     // reaches the panel.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(state.connection) {
+        // The demo has a fixed list and no server, so there is nothing to poll.
+        if (BuildConfig.DEMO) return@LaunchedEffect
         if (state.connection == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             var first = true
