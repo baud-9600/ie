@@ -82,4 +82,5 @@
     <string name="domain_humidifier">Luftbefeuchter</string>
     <string name="domain_remote">Fernbedienungen</string>
     <string name="domain_water_heater">Warmwasser</string>
+    <string name="media_playing_now">Spielt aktuell</string>
 </resources>

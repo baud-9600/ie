@@ -53,9 +53,12 @@ fun MediaScreen(
                     key = { it.entityId },
                 ) { player ->
                     val playing = player.state == "playing"
+                    val now = listOfNotNull(player.mediaTitle, player.mediaArtist).joinToString(" · ")
                     ListRow(
                         title = player.name,
-                        detail = if (playing) mediaDetail(player) else null,
+                        detail = if (playing) {
+                            listOfNotNull(now.ifEmpty { null }, stringResource(R.string.media_playing_now)).joinToString(" · ")
+                        } else null,
                         bold = playing,
                         onClick = { onPlayer(player) },
                     )

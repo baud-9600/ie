@@ -31,6 +31,8 @@ data class Device(
     val state: String,
     val volume: Float? = null,
     val muted: Boolean = false,
+    val mediaTitle: String? = null,
+    val mediaArtist: String? = null,
 ) {
     val domain: String get() = entityId.substringBefore('.')
 
@@ -306,6 +308,8 @@ fun parseDevices(json: String): List<Device> {
             null
         }
         val muted = attributes?.optBoolean("is_volume_muted", false) ?: false
+        val mediaTitle = attributes?.optString("media_title")?.takeIf { it.isNotBlank() }
+        val mediaArtist = attributes?.optString("media_artist")?.takeIf { it.isNotBlank() }
 
         devices += Device(
             entityId = id,
@@ -314,6 +318,8 @@ fun parseDevices(json: String): List<Device> {
             state = state,
             volume = volume,
             muted = muted,
+            mediaTitle = mediaTitle,
+            mediaArtist = mediaArtist,
         )
     }
     return devices.sortedBy { it.name.lowercase(Locale.GERMAN) }

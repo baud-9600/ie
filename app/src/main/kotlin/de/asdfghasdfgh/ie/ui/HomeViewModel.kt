@@ -185,7 +185,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val media = _media.asStateFlow()
 
     fun openMedia() {
-        _media.value = MediaUiState(players = _state.value.visibleDevices.filter { it.kind == DeviceKind.MEDIA })
+        _media.value = MediaUiState(players = _state.value.devices.filter { it.kind == DeviceKind.MEDIA })
     }
 
     fun choosePlayer(device: Device) {

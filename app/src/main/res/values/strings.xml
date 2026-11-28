@@ -82,4 +82,5 @@
     <string name="domain_humidifier">Humidifiers</string>
     <string name="domain_remote">Remotes</string>
     <string name="domain_water_heater">Water heaters</string>
+    <string name="media_playing_now">Playing now</string>
 </resources>
