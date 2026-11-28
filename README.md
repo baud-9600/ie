@@ -11,6 +11,15 @@ Android 11 or later.
 **Zuhause** only in German; elsewhere, Japanese included, it keeps the English name. Its
 application id is `de.asdfghasdfgh.ie`.
 
+| | |
+|:--:|:--:|
+| ![Home](docs/screenshots/home.png) | ![Lights](docs/screenshots/lights.png) |
+| *Home: every kind of device, and how many of each are on* | *One category: each light, what it is doing, and the switch* |
+| ![Media](docs/screenshots/media.png) | ![About](docs/screenshots/about.png) |
+| *Media: three players, their volume and the five controls* | *About: the licence, the libraries and the privacy* |
+
+Taken on a real Mudita Kompakt.
+
 ## What it does
 
 - **Switches, lights, fans and helpers**, on or off with one press on the row. The switch at the
