@@ -1,5 +1,7 @@
 # 家 ie — Home
 
+[![build](https://github.com/baud-9600/ie/actions/workflows/build.yml/badge.svg)](https://github.com/baud-9600/ie/actions/workflows/build.yml)
+
 An app for the [Mudita Kompakt](https://mudita.com/products/kompakt/) that switches lights and
 other devices in a Home Assistant instance, and controls its media players. It is built with
 Mudita's [MMD](https://github.com/mudita/MMD) design system and installs on any device with
