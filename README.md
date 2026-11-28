@@ -14,11 +14,11 @@ application id is `de.asdfghasdfgh.ie`.
 | | |
 |:--:|:--:|
 | ![Home](docs/screenshots/home.png) | ![Lights](docs/screenshots/lights.png) |
-| *Home: every kind of device, and how many of each are on* | *One category: each light, what it is doing, and the switch* |
+| *Home: every kind of device in the sample data, and how many of each are on* | *One sample category: each light, what it is doing, and the switch* |
 | ![Media](docs/screenshots/media.png) | ![About](docs/screenshots/about.png) |
-| *Media: three players, their volume and the five controls* | *About: the licence, the libraries and the privacy* |
+| *Media: the sample players, their volume and the five controls* | *About: the licence, the libraries and the privacy* |
 
-Taken on a real Mudita Kompakt.
+Taken on a real Mudita Kompakt, with sample data.
 
 ## What it does
 
