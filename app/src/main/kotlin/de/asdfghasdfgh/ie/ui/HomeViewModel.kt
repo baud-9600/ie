@@ -201,7 +201,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         browseTo(trail.lastOrNull())
     }
 
-    fun resetPlayer() = _media.update { it.copy(player = null, playerId = null, playerName = null, trail = emptyList(), items = emptyList()) }
+    fun resetPlayer() {
+        _media.update { it.copy(player = null, playerId = null, playerName = null, trail = emptyList(), items = emptyList()) }
+        // The player list is a snapshot; read the states again so what plays is marked at once.
+        viewModelScope.launch {
+            fetch(showSpinner = false)
+            _media.update { it.copy(players = _state.value.devices.filter { d -> d.kind == DeviceKind.MEDIA }) }
+        }
+    }
 
     fun play(item: MediaItem) {
         val current = _media.value
