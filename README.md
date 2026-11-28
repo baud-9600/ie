@@ -11,13 +11,6 @@ Android 11 or later.
 **Zuhause** only in German; elsewhere, Japanese included, it keeps the English name. Its
 application id is `de.asdfghasdfgh.ie`.
 
-## Screenshots
-
-| | |
-|---|---|
-| ![alt](docs/screenshots/home-categories.png)|| ![alt](docs/screenshots/category-lights.png) |
-| ![alt](docs/screenshots/media-playing.png)|| | |
-
 ## What it does
 
 - **Switches, lights, fans and helpers**, on or off with one press on the row. The switch at the
