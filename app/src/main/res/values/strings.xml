@@ -83,4 +83,6 @@
     <string name="domain_remote">Remotes</string>
     <string name="domain_water_heater">Water heaters</string>
     <string name="media_playing_now">Playing now</string>
+    <string name="group_on_count">%1$d of %2$d on</string>
+    <string name="group_media_count">%1$d of %2$d playing</string>
 </resources>

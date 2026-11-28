@@ -61,6 +61,7 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
     var selecting by rememberSaveable { mutableStateOf(false) }
     var media by rememberSaveable { mutableStateOf(false) }
     var menu by rememberSaveable { mutableStateOf(false) }
+    var group by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Home Assistant is asked again while the screen is on; only a change in the answers
     // reaches the panel.
@@ -77,8 +78,9 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
         }
     }
 
-    BackHandler(enabled = settings || selecting || editingConnection || media || menu) {
+    BackHandler(enabled = settings || selecting || editingConnection || media || menu || group != null) {
         when {
+            group != null -> group = null
             menu -> menu = false
             media -> media = false
             selecting -> selecting = false
@@ -88,7 +90,16 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
     }
 
     val mediaState by viewModel.media.collectAsStateWithLifecycle()
+    val grouped = state.visibleDevices.filter { it.kind != DeviceKind.MEDIA }.groupBy { it.domain }
+    val groupedMedia = state.visibleDevices.filter { it.kind == DeviceKind.MEDIA }
     when {
+        group != null -> CategoryScreen(
+            domain = group!!,
+            devices = if (group == "media_player") groupedMedia else grouped[group] ?: emptyList(),
+            onBack = { group = null },
+            onToggle = viewModel::toggle,
+            onMedia = viewModel::media,
+        )
         menu -> MenuScreen(
             onBack = { menu = false },
             onMedia = { menu = false; viewModel.openMedia(); media = true },
@@ -145,6 +156,7 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
             onMedia = viewModel::media,
             onOpenMedia = { viewModel.openMedia(); media = true },
             onMenu = { menu = true },
+            onOpenGroup = { group = it },
         )
     }
 }
@@ -163,6 +175,7 @@ private fun HomeScreen(
     onMedia: (Device, MediaCommand) -> Unit,
     onOpenMedia: () -> Unit,
     onMenu: () -> Unit,
+    onOpenGroup: (String) -> Unit,
 ) {
     val visible = state.visibleDevices
     val switches = visible.filter { it.kind != DeviceKind.MEDIA }
@@ -210,17 +223,23 @@ private fun HomeScreen(
             }
 
             val groups = switches.groupBy { it.domain }.toSortedMap()
-            groups.forEach { (domain, group) ->
-                item(key = "head-$domain") { Heading(domainLabel(domain)) }
-                items(group, key = { it.entityId }) { device ->
-                    SwitchRow(device, onToggle)
+            groups.forEach { (domain, devices) ->
+                item(key = "cat-$domain") {
+                    ListRow(
+                        title = domainLabel(domain),
+                        detail = stringResource(R.string.group_on_count, devices.count { it.isOn }, devices.size),
+                        onClick = { onOpenGroup(domain) },
+                    )
                 }
             }
 
             if (media.isNotEmpty()) {
-                item(key = "media-heading") { Heading(stringResource(R.string.media_heading)) }
-                items(media, key = { it.entityId }) { device ->
-                    MediaRow(device, onMedia)
+                item(key = "cat-media") {
+                    ListRow(
+                        title = stringResource(R.string.media_heading),
+                        detail = stringResource(R.string.group_media_count, media.count { it.state == "playing" }, media.size),
+                        onClick = { onOpenGroup("media_player") },
+                    )
                 }
             }
 
@@ -370,4 +389,22 @@ private fun MediaRow(device: Device, onMedia: (Device, MediaCommand) -> Unit) {
         }
     }
     HorizontalDividerMMD()
+}
+
+/** One category of the home screen: its devices, with the same rows as before. */
+@Composable
+private fun CategoryScreen(
+    domain: String,
+    devices: List<Device>,
+    onBack: () -> Unit,
+    onToggle: (Device) -> Unit,
+    onMedia: (Device, MediaCommand) -> Unit,
+) {
+    Screen(domainLabel(domain), onBack) {
+        LazyColumnMMD(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp), isScrollbarVisible = false) {
+            items(devices, key = { it.entityId }) { device ->
+                if (device.kind == DeviceKind.MEDIA) MediaRow(device, onMedia) else SwitchRow(device, onToggle)
+            }
+        }
+    }
 }

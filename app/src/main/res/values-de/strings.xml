@@ -83,4 +83,6 @@
     <string name="domain_remote">Fernbedienungen</string>
     <string name="domain_water_heater">Warmwasser</string>
     <string name="media_playing_now">Spielt aktuell</string>
+    <string name="group_on_count">%1$d von %2$d an</string>
+    <string name="group_media_count">%1$d von %2$d spielen</string>
 </resources>
