@@ -30,6 +30,10 @@ data class HomeUiState(
     val loading: Boolean = false,
     val failure: Failure? = null,
     val updatedAt: Long? = null,
+    /** The name of the Home Assistant user, or null until it was read or if it cannot be. */
+    val userName: String? = null,
+    /** The user's avatar as cached bytes; null when there is none. */
+    val userAvatar: ByteArray? = null,
     /** The chosen entity ids; [hasSelection] is false while every supported one is shown. */
     val selectedIds: Set<String> = emptySet(),
     val hasSelection: Boolean = false,
@@ -50,9 +54,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             connection = start,
             selectedIds = savedSelection.orEmpty(),
             hasSelection = savedSelection != null,
+            userName = if (start == null) null else Prefs.userName(application),
+            userAvatar = if (start == null) null else Prefs.avatar(application),
         ),
     )
     val state = _state.asStateFlow()
+
+    init {
+        // One socket per start, not one per poll: the row can wait for the first read while
+        // the cached name and avatar are already on screen.
+        if (start != null) readUser(start)
+    }
 
     /** One request at a time: a poll and a press must not race each other. */
     private val gate = Mutex()
@@ -87,9 +99,30 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
             fetch(showSpinner = false)
+            readUser(connection)
             null
         } catch (e: Exception) {
             failureOf(e)
+        }
+    }
+
+    /** Reads the user and the avatar once; a failure leaves the cached pair in place. */
+    private fun readUser(connection: Connection) {
+        viewModelScope.launch {
+            val home = HomeAssistant(connection.baseUrl, connection.token, connection.serverAddress)
+            val user = runCatching { home.currentUser() }.getOrNull() ?: return@launch
+            Prefs.saveUserName(getApplication(), user.name)
+            _state.update { it.copy(userName = user.name) }
+
+            val avatarPath = user.avatar
+            if (avatarPath == null) {
+                Prefs.clearAvatar(getApplication())
+                _state.update { it.copy(userAvatar = null) }
+            } else {
+                val bytes = runCatching { home.avatar(avatarPath) }.getOrNull() ?: return@launch
+                Prefs.saveAvatar(getApplication(), bytes)
+                _state.update { it.copy(userAvatar = bytes) }
+            }
         }
     }
 
@@ -103,6 +136,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 loading = false,
                 failure = null,
                 updatedAt = null,
+                userName = null,
+                userAvatar = null,
             )
         }
     }

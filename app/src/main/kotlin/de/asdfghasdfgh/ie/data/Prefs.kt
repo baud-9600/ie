@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.io.File
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -34,6 +35,8 @@ object Prefs {
     private const val SERVER_ADDRESS = "server_address"
     private const val SELECTED = "selected_entities"
     private const val TOKEN_ENCRYPTED = "token_encrypted"
+    private const val USER_NAME = "user_name"
+    private const val AVATAR_FILE = "user_avatar"
 
     /** Only read to bring a token written by an older build under encryption. */
     private const val TOKEN_LEGACY = "token"
@@ -69,16 +72,43 @@ object Prefs {
             .apply()
     }
 
+    /** The name of the Home Assistant user, kept so the greeting shows before the first read. */
+    fun userName(context: Context): String? =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .getString(USER_NAME, null)
+            ?.takeIf { it.isNotBlank() }
+
+    fun saveUserName(context: Context, name: String) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
+            .putString(USER_NAME, name)
+            .apply()
+    }
+
+    /** The avatar image, kept as a file so it is in place before the first request. */
+    fun avatar(context: Context): ByteArray? = runCatching {
+        File(context.filesDir, AVATAR_FILE).takeIf { it.isFile }?.readBytes()
+    }.getOrNull()
+
+    fun saveAvatar(context: Context, bytes: ByteArray) {
+        runCatching { File(context.filesDir, AVATAR_FILE).writeBytes(bytes) }
+    }
+
+    fun clearAvatar(context: Context) {
+        runCatching { File(context.filesDir, AVATAR_FILE).delete() }
+    }
+
     /**
      * Forgets the server and its token, but keeps the chosen entities: signing in again to the
      * same house should not put every device back on the screen.
      */
     fun clearConnection(context: Context) {
+        clearAvatar(context)
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
             .remove(BASE_URL)
             .remove(TOKEN_ENCRYPTED)
             .remove(TOKEN_LEGACY)
             .remove(SERVER_ADDRESS)
+            .remove(USER_NAME)
             .apply()
     }
 

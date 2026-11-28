@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -73,10 +74,12 @@ fun SelectionScreen(
             )
         },
     ) { padding ->
+        val listState = rememberLazyListState()
         LazyColumnMMD(
             modifier = Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 20.dp),
-            isScrollbarVisible = true,
+            state = listState,
+            isScrollbarVisible = listState.canScrollBackward || listState.canScrollForward,
         ) {
             item(key = "help") {
                 TextMMD(

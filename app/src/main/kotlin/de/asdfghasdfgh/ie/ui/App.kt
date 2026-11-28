@@ -1,6 +1,9 @@
 package de.asdfghasdfgh.ie.ui
 
+import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,8 +15,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -23,10 +29,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,6 +70,7 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
     var selecting by rememberSaveable { mutableStateOf(false) }
     var media by rememberSaveable { mutableStateOf(false) }
     var menu by rememberSaveable { mutableStateOf(false) }
+    var about by rememberSaveable { mutableStateOf(false) }
     var group by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Home Assistant is asked again while the screen is on; only a change in the answers
@@ -74,13 +88,14 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
         }
     }
 
-    BackHandler(enabled = settings || selecting || editingConnection || media || menu || group != null) {
+    BackHandler(enabled = settings || selecting || editingConnection || media || menu || about || group != null) {
         when {
             group != null -> group = null
             menu -> menu = false
             media -> media = false
             selecting -> selecting = false
             editingConnection -> editingConnection = false
+            about -> about = false
             else -> settings = false
         }
     }
@@ -101,8 +116,10 @@ fun ZuhauseApp(viewModel: HomeViewModel = viewModel()) {
             onMedia = { menu = false; viewModel.openMedia(); media = true },
             onSelectDevices = { menu = false; selecting = true },
             onRefresh = { menu = false; viewModel.refresh() },
+            onAbout = { menu = false; about = true },
             updatedAt = state.updatedAt,
         )
+        about -> AboutScreen(onBack = { about = false })
         media -> MediaScreen(
             state = mediaState,
             onBack = { media = false },
@@ -177,6 +194,7 @@ private fun HomeScreen(
     val visible = state.visibleDevices
     val switches = visible.filter { it.kind != DeviceKind.MEDIA }
     val media = visible.filter { it.kind == DeviceKind.MEDIA }
+    val listState = rememberLazyListState()
 
     Screen(stringResource(R.string.app_name), actions = {
         BarIcon(BarIcons.More) { onMenu() }
@@ -185,9 +203,9 @@ private fun HomeScreen(
         BarIcon(BarIcons.Settings) { onSettings() }
     }) {
         LazyColumnMMD(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 12.dp),
-            isScrollbarVisible = true,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            state = listState,
+            isScrollbarVisible = listState.canScrollBackward || listState.canScrollForward,
         ) {
             if (state.connection == null) {
                 item {
@@ -285,8 +303,57 @@ private fun HomeScreen(
                     }
                 }
             }
+        }
 
-            item(key = "foot") { Spacer(Modifier.height(12.dp)) }
+        // The Home Assistant user, in a plain row above the bottom edge.
+        state.userName?.let { name ->
+            UserRow(name = name, avatar = state.userAvatar)
+        }
+    }
+}
+
+/** A small row: the user's avatar, black and white, then the name beside it. */
+@Composable
+private fun UserRow(name: String, avatar: ByteArray?) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Avatar(avatar, name.trim().firstOrNull()?.uppercaseChar()?.toString().orEmpty())
+        Spacer(Modifier.width(12.dp))
+        TextMMD(
+            text = name,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** The avatar in the same grey the screen prints in, or a plain circle with the initial. */
+@Composable
+private fun Avatar(bytes: ByteArray?, initial: String) {
+    val image = remember(bytes) {
+        bytes?.let { data ->
+            runCatching {
+                BitmapFactory.decodeByteArray(data, 0, data.size)?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    if (image != null) {
+        Image(
+            bitmap = image,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+            modifier = Modifier.size(40.dp).clip(CircleShape),
+        )
+    } else {
+        Box(
+            modifier = Modifier.size(40.dp).border(1.dp, Color.Black, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            TextMMD(initial, style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -439,7 +506,13 @@ private fun CategoryScreen(
     onMedia: (Device, MediaCommand) -> Unit,
 ) {
     Screen(domainLabel(domain), onBack) {
-        LazyColumnMMD(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp), isScrollbarVisible = true) {
+        val listState = rememberLazyListState()
+        LazyColumnMMD(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 12.dp),
+            state = listState,
+            isScrollbarVisible = listState.canScrollBackward || listState.canScrollForward,
+        ) {
             items(devices, key = { it.entityId }) { device ->
                 if (device.kind == DeviceKind.MEDIA) MediaRow(device, onMedia) else SwitchRow(device, onToggle)
             }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -40,10 +41,12 @@ fun MediaScreen(
             }
         },
     ) {
+        val listState = rememberLazyListState()
         LazyColumnMMD(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 16.dp),
-            isScrollbarVisible = true,
+            state = listState,
+            isScrollbarVisible = listState.canScrollBackward || listState.canScrollForward,
         ) {
             if (state.playerId == null) {
                 item { Heading(stringResource(R.string.media_choose_player)) }

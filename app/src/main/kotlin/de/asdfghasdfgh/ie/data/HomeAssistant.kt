@@ -62,6 +62,9 @@ data class MediaItem(
     val canExpand: Boolean,
 )
 
+/** The signed-in user: the name to show, and the avatar path when one is set. */
+data class HaUser(val name: String, val avatar: String?)
+
 /** Enough to say what went wrong without putting German words in the network layer. */
 sealed interface Failure {
     data object Unreachable : Failure
@@ -228,6 +231,88 @@ class HomeAssistant(
             .put("media_content_type", item.type)
             .toString()
         request("api/services/media_player/play_media", body)
+    }
+
+    /**
+     * The user the token belongs to. Home Assistant has no REST path for this: right after
+     * `auth_ok` the WebSocket answers `auth/current_user`. One socket, one question, then
+     * closed; the caller keeps the answer and does not ask on every poll.
+     */
+    suspend fun currentUser(): HaUser? = withContext(Dispatchers.IO) {
+        val latch = CountDownLatch(1)
+        var user: HaUser? = null
+        val url = baseUrl.replaceFirst("https://", "wss://").replaceFirst("http://", "ws://") + "/api/websocket"
+        val socket = client.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                when (JSONObject(text).optString("type")) {
+                    "auth_required" -> webSocket.send(
+                        JSONObject().put("type", "auth").put("access_token", token).toString(),
+                    )
+                    "auth_ok" -> webSocket.send(
+                        JSONObject()
+                            .put("id", 1)
+                            .put("type", "auth/current_user")
+                            .toString(),
+                    )
+                    "auth_invalid" -> {
+                        webSocket.close(1000, null)
+                        latch.countDown()
+                    }
+                    "result" -> {
+                        try {
+                            val answer = JSONObject(text)
+                            if (answer.optBoolean("success")) {
+                                val result = answer.optJSONObject("result")
+                                val name = listOf("name", "display_name", "username")
+                                    .firstNotNullOfOrNull { key ->
+                                        result?.optString(key)?.takeIf { it.isNotBlank() }
+                                    }
+                                if (name != null) {
+                                    user = HaUser(
+                                        name = name,
+                                        avatar = result?.optString("avatar")?.takeIf { it.isNotBlank() },
+                                    )
+                                }
+                            }
+                        } finally {
+                            webSocket.close(1000, null)
+                            latch.countDown()
+                        }
+                    }
+                }
+            }
+
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                latch.countDown()
+            }
+        })
+        try {
+            latch.await(10, TimeUnit.SECONDS)
+        } finally {
+            socket.cancel()
+        }
+        user
+    }
+
+    /** The avatar image behind a path from [currentUser]; the token is needed for it too. */
+    suspend fun avatar(path: String): ByteArray? = withContext(Dispatchers.IO) {
+        val url = if (path.startsWith("http://") || path.startsWith("https://")) {
+            path
+        } else {
+            "$baseUrl/${path.trimStart('/')}"
+        }
+        try {
+            val request = Request.Builder()
+                .url(url)
+                .header("Authorization", "Bearer $token")
+                .get()
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) response.body?.bytes() else null
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private suspend fun request(path: String, body: String? = null): String = withContext(Dispatchers.IO) {
