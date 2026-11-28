@@ -67,6 +67,7 @@ fun Screen(
 fun ListRow(
     title: String,
     detail: String? = null,
+    bold: Boolean = true,
     onClick: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
@@ -82,7 +83,7 @@ fun ListRow(
             TextMMD(
                 title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

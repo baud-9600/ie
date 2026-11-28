@@ -47,8 +47,18 @@ fun MediaScreen(
         ) {
             if (state.playerId == null) {
                 item { Heading(stringResource(R.string.media_choose_player)) }
-                items(state.players, key = { it.entityId }) { player ->
-                    ListRow(player.name, onClick = { onPlayer(player) })
+                // Whatever is playing comes first, so the screen opens on it.
+                items(
+                    state.players.sortedByDescending { it.state == "playing" },
+                    key = { it.entityId },
+                ) { player ->
+                    val playing = player.state == "playing"
+                    ListRow(
+                        title = player.name,
+                        detail = if (playing) mediaDetail(player) else null,
+                        bold = playing,
+                        onClick = { onPlayer(player) },
+                    )
                 }
             } else {
                 state.playerName?.let { name -> item { Heading(name) } }
