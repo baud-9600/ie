@@ -43,7 +43,7 @@ fun MediaScreen(
         LazyColumnMMD(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 16.dp),
-            isScrollbarVisible = false,
+            isScrollbarVisible = true,
         ) {
             if (state.playerId == null) {
                 item { Heading(stringResource(R.string.media_choose_player)) }

@@ -76,7 +76,7 @@ fun SelectionScreen(
         LazyColumnMMD(
             modifier = Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 20.dp),
-            isScrollbarVisible = false,
+            isScrollbarVisible = true,
         ) {
             item(key = "help") {
                 TextMMD(

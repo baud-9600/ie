@@ -190,7 +190,7 @@ private fun HomeScreen(
         LazyColumnMMD(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 12.dp),
-            isScrollbarVisible = false,
+            isScrollbarVisible = true,
         ) {
             if (state.connection == null) {
                 item {
@@ -424,7 +424,7 @@ private fun CategoryScreen(
     onMedia: (Device, MediaCommand) -> Unit,
 ) {
     Screen(domainLabel(domain), onBack) {
-        LazyColumnMMD(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp), isScrollbarVisible = false) {
+        LazyColumnMMD(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp), isScrollbarVisible = true) {
             items(devices, key = { it.entityId }) { device ->
                 if (device.kind == DeviceKind.MEDIA) MediaRow(device, onMedia) else SwitchRow(device, onToggle)
             }
